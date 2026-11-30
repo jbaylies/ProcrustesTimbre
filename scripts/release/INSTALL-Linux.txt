@@ -1,0 +1,54 @@
+ProcrustesTimbre @VERSION@ for Linux
+====================================
+
+An analysis plugin that maps the timbre of a live instrument onto a target
+synth: it learns a closed-form rotation between the two from a few captured
+"anchor" pairs, then sends the mapped values out as MIDI CC, OSC and
+automatable parameters. Audio passes through untouched.
+VST3 and CLAP plugins plus a standalone app.
+Built on Ubuntu 22.04: runs on Linux with glibc 2.35 or later (Ubuntu 22.04,
+Debian 12, Fedora 36 and newer). For 64-bit PCs (x86_64).
+
+Source and manual: https://github.com/jbaylies/ProcrustesTimbre
+
+
+Install
+-------
+
+Copy each plugin into its folder. Create the folder if it doesn't exist.
+
+  ProcrustesTimbre.vst3   ~/.vst3   (Bitwig, Reaper, Ardour)
+  ProcrustesTimbre.clap   ~/.clap   (Bitwig, Reaper)
+  ProcrustesTimbre        anywhere, such as ~/.local/bin
+
+ProcrustesTimbre.vst3 is a folder: copy the whole folder. For every user on
+the machine, use /usr/lib/vst3 and /usr/lib/clap instead.
+
+From a terminal, in the unpacked folder:
+
+  mkdir -p ~/.vst3 ~/.clap
+  cp -r ProcrustesTimbre.vst3 ~/.vst3/
+  cp ProcrustesTimbre.clap ~/.clap/
+
+Then rescan plugins in your DAW.
+
+The plugins and the app need an X11 or XWayland desktop with OpenGL, and the
+app plays through ALSA or JACK (PipeWire's JACK and ALSA support work too).
+
+
+Using it
+--------
+
+Put ProcrustesTimbre on your instrument's track and route the target synth (or
+a recording of it) to the sidechain. Play a sound on both and press Capture
+Pair; repeat for 3 to 64 contrasting sounds. Then play: the mapped outputs
+follow your instrument across the target's timbre space. Route the MIDI out
+(CC 20-35 on channel 1) to the synth, or link the Mapped Out parameters. The
+README on GitHub explains every control.
+
+
+Licenses
+--------
+
+LICENSE: ProcrustesTimbre is MIT licensed.
+THIRD_PARTY_LICENSES.txt: the libraries built into it.

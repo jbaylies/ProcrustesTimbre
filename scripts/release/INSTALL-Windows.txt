@@ -1,0 +1,55 @@
+ProcrustesTimbre @VERSION@ for Windows
+======================================
+
+An analysis plugin that maps the timbre of a live instrument onto a target
+synth: it learns a closed-form rotation between the two from a few captured
+"anchor" pairs, then sends the mapped values out as MIDI CC, OSC and
+automatable parameters. Audio passes through untouched.
+VST3 and CLAP plugins plus a standalone app.
+64-bit Windows 10 or later. Nothing else needs installing.
+
+Source and manual: https://github.com/jbaylies/ProcrustesTimbre
+
+
+Install
+-------
+
+Copy each plugin into its folder. Create the folder if it doesn't exist.
+
+  ProcrustesTimbre.vst3   C:\Program Files\Common Files\VST3   (Ableton Live, Cubase, Reaper)
+  ProcrustesTimbre.clap   C:\Program Files\Common Files\CLAP   (Bitwig, Reaper)
+  ProcrustesTimbre.exe    anywhere
+
+ProcrustesTimbre.vst3 is a folder: copy the whole folder. Copying into Program Files
+asks for administrator rights. Without them, use the per-user folders instead,
+%LOCALAPPDATA%\Programs\Common\VST3 and %LOCALAPPDATA%\Programs\Common\CLAP,
+though not every DAW scans them.
+
+Then rescan plugins in your DAW. In Ableton Live, turn on "Use VST3 Plug-In
+System Folders" in Settings > Plug-Ins.
+
+
+"Windows protected your PC"
+---------------------------
+
+ProcrustesTimbre.exe isn't code-signed, so SmartScreen warns about it the first
+time. Click More info, then Run anyway. DAWs load the plugins without this
+warning.
+
+
+Using it
+--------
+
+Put ProcrustesTimbre on your instrument's track and route the target synth (or
+a recording of it) to the sidechain. Play a sound on both and press Capture
+Pair; repeat for 3 to 64 contrasting sounds. Then play: the mapped outputs
+follow your instrument across the target's timbre space. Route the MIDI out
+(CC 20-35 on channel 1) to the synth, or link the Mapped Out parameters. The
+README on GitHub explains every control.
+
+
+Licenses
+--------
+
+LICENSE: ProcrustesTimbre is MIT licensed.
+THIRD_PARTY_LICENSES.txt: the libraries built into it.

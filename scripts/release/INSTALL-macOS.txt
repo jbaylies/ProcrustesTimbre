@@ -1,0 +1,62 @@
+ProcrustesTimbre @VERSION@ for macOS
+====================================
+
+An analysis plugin that maps the timbre of a live instrument onto a target
+synth: it learns a closed-form rotation between the two from a few captured
+"anchor" pairs, then sends the mapped values out as MIDI CC, OSC and
+automatable parameters. Audio passes through untouched.
+AU, VST3 and CLAP plugins plus a standalone app.
+Universal (Apple Silicon and Intel), macOS 11 or later.
+
+Source and manual: https://github.com/jbaylies/ProcrustesTimbre
+
+
+Install
+-------
+
+Copy each plugin into its folder. In Finder, use Go > Go to Folder and paste
+the path. Create the folder if it doesn't exist.
+
+  ProcrustesTimbre.component   ~/Library/Audio/Plug-Ins/Components   (AU: Logic, GarageBand, Ableton Live)
+  ProcrustesTimbre.vst3        ~/Library/Audio/Plug-Ins/VST3         (Ableton Live, Cubase, Reaper)
+  ProcrustesTimbre.clap        ~/Library/Audio/Plug-Ins/CLAP         (Bitwig, Reaper)
+  ProcrustesTimbre.app         anywhere, such as /Applications
+
+Then rescan plugins in your DAW.
+
+
+"ProcrustesTimbre can't be opened" or the plugin doesn't appear
+---------------------------------------------------------
+
+These builds aren't signed with an Apple Developer ID, so macOS blocks them
+after download. To allow them, run this in Terminal once per copied file:
+
+  xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/ProcrustesTimbre.component
+  xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/ProcrustesTimbre.vst3
+  xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/CLAP/ProcrustesTimbre.clap
+  xattr -dr com.apple.quarantine /Applications/ProcrustesTimbre.app
+
+If Logic still doesn't list the AU, log out and back in, or run
+  killall -9 AudioComponentRegistrar
+and rescan in Logic's Plug-in Manager.
+
+The standalone app analyses your audio input: allow microphone access when
+macOS asks, and pick the interface with the Settings button.
+
+
+Using it
+--------
+
+Put ProcrustesTimbre on your instrument's track and route the target synth (or
+a recording of it) to the sidechain. Play a sound on both and press Capture
+Pair; repeat for 3 to 64 contrasting sounds. Then play: the mapped outputs
+follow your instrument across the target's timbre space. Route the MIDI out
+(CC 20-35 on channel 1) to the synth, or link the Mapped Out parameters. The
+README on GitHub explains every control.
+
+
+Licenses
+--------
+
+LICENSE: ProcrustesTimbre is MIT licensed.
+THIRD_PARTY_LICENSES.txt: the libraries built into it.
