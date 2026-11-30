@@ -132,6 +132,7 @@ private:
     std::atomic<std::uint32_t> learntMask { 0 };
     bool lastCaptureTrigger = false;
     std::atomic<bool> reloadPending { false };
+    std::atomic<bool> ignoreCaptureEdge { false };
     std::atomic<bool> midiCaptureRequested { false };
 
     OscSender osc;

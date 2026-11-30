@@ -12,6 +12,11 @@
 namespace procrustes
 {
 
+#if defined(_MSC_VER)
+ #pragma warning(push)
+ #pragma warning(disable : 4324) // padded to keep the indices on separate cache lines, on purpose
+#endif
+
 /** A fixed-capacity single-producer single-consumer ring of trivially
     copyable values. push() and pop() never block or allocate; push() drops
     the value when the ring is full. Capacity must be a power of two. */
@@ -48,5 +53,9 @@ private:
     alignas (64) std::atomic<size_t> writeIndex { 0 };
     alignas (64) std::atomic<size_t> readIndex { 0 };
 };
+
+#if defined(_MSC_VER)
+ #pragma warning(pop)
+#endif
 
 } // namespace procrustes

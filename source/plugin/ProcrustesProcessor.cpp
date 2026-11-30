@@ -37,8 +37,14 @@ yup::AudioParameter::Ptr toggle (const char* id, const char* name, yup::uint32 h
         .withStepped (true)
         .withEnum (true)
         .withValueToString ([offText, onText] (float v) { return yup::String (v >= 0.5f ? onText : offText); })
-        .withStringToValue ([onText] (const yup::String& text)
-                            { return text.equalsIgnoreCase (onText) || text.getFloatValue() >= 0.5f ? 1.0f : 0.0f; })
+        .withStringToValue ([offText, onText] (const yup::String& text)
+                            {
+                                if (text.equalsIgnoreCase (onText))
+                                    return 1.0f;
+                                if (text.equalsIgnoreCase (offText))
+                                    return 0.0f;
+                                return text.getFloatValue() >= 0.5f ? 1.0f : 0.0f;
+                            })
         .build();
 }
 
@@ -53,7 +59,13 @@ yup::AudioParameter::Ptr integer (const char* id, const char* name, yup::uint32 
         .withDefault (static_cast<float> (def))
         .withStepped (true)
         .withValueToString ([format] (float v) { return format (static_cast<int> (std::lround (v))); })
-        .withStringToValue ([lo, hi] (const yup::String& t) { return static_cast<float> (std::clamp (t.getIntValue(), lo, hi)); })
+        .withStringToValue ([lo, hi] (const yup::String& t)
+                            {
+                                // The number in "k = 8", "CC 20" or "8 dims"
+                                const auto digits = t.fromFirstOccurrenceOf ("=", false, false).trim();
+                                const auto number = (digits.isNotEmpty() ? digits : t).retainCharacters ("0123456789-");
+                                return static_cast<float> (std::clamp (number.getIntValue(), lo, hi));
+                            })
         .build();
 }
 
@@ -323,8 +335,10 @@ void ProcrustesProcessor::processBlock (yup::AudioProcessContext<float>& context
 
     // The Capture Pair parameter triggers on its rising edge, for automation
     const bool trigger = captureTrigger->getValue() >= 0.5f;
-    if (trigger && ! lastCaptureTrigger)
+    if (trigger && ! lastCaptureTrigger && ! ignoreCaptureEdge.exchange (false, std::memory_order_acquire))
         engine.requestCapture (CaptureKind::pair);
+    else if (trigger && lastCaptureTrigger)
+        ignoreCaptureEdge.store (false, std::memory_order_relaxed); // it was already on: nothing to ignore
     lastCaptureTrigger = trigger;
 
     // ==== Analysis. The main input is already in the output buffer (it
@@ -590,10 +604,7 @@ yup::String ProcrustesProcessor::toJson() const
     auto* settings = new yup::DynamicObject();
     for (const auto& parameter : getParameters())
     {
-        const auto id = parameter->getID();
-        if (id.startsWith ("out") || id == "capture")
-            continue; // outputs and the momentary trigger aren't settings
-        settings->setProperty (id, static_cast<double> (parameter->getValue()));
+        settings->setProperty (parameter->getID(), static_cast<double> (parameter->getValue()));
     }
     root->setProperty ("settings", yup::var (settings));
 
@@ -645,8 +656,13 @@ yup::Result ProcrustesProcessor::fromJson (const yup::String& json)
         for (const auto& parameter : getParameters())
         {
             const auto id = yup::Identifier (parameter->getID());
-            if (settings->hasProperty (id))
-                parameter->setValueNotifyingHost (static_cast<float> (static_cast<double> (settings->getProperty (id))));
+            if (! settings->hasProperty (id))
+                continue;
+            const auto value = static_cast<float> (static_cast<double> (settings->getProperty (id)));
+            // Restoring the trigger switched on must not fire a capture
+            if (parameter == captureTrigger && value >= 0.5f)
+                ignoreCaptureEdge.store (true, std::memory_order_release);
+            parameter->setValueNotifyingHost (value);
         }
     }
 

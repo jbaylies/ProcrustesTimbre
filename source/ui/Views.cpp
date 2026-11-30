@@ -223,8 +223,6 @@ void AnchorBank::refresh (const Telemetry& telemetry)
     capturePair.setProgress (capturing && recapturing < 0 ? telemetry.captureProgress : -1.0f);
     captureTarget.setLit (processor.isSourceLatched());
     captureTarget.setLabel (params ? "2  Target (values)" : "2  Target");
-    captureSource.setActive (telemetry.sourceOpen || capturing);
-    capturePair.setActive (telemetry.sourceOpen || capturing);
     repaint();
 }
 
